@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memories Player</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #000;
+      color: white;
+      text-align: center;
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+    #slideshow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 1s;
+    }
+    .controls {
+      position: fixed;
+      bottom: 10%;
+      width: 100%;
+    }
+    input {
+      margin: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🌿 Memories Player</h2>
+  <p>写真フォルダと音楽を選択してください。</p>
+
+  <div class="controls">
+    <input type="file" id="imageInput" accept="image/*" multiple>
+    <input type="file" id="musicInput" accept="audio/*" multiple>
+    <button id="startBtn">再生開始</button>
+  </div>
+
+  <img id="slideshow" src="" alt="">
+  <audio id="audioPlayer" controls style="display:none;"></audio>
+
+  <script>
+    const imageInput = document.getElementById('imageInput');
+    const musicInput = document.getElementById('musicInput');
+    const startBtn = document.getElementById('startBtn');
+    const slideshow = document.getElementById('slideshow');
+    const audioPlayer = document.getElementById('audioPlayer');
+    let imageFiles = [];
+    let musicFiles = [];
+
+    startBtn.onclick = () => {
+      imageFiles = Array.from(imageInput.files);
+      musicFiles = Array.from(musicInput.files);
+      if (!imageFiles.length || !musicFiles.length) {
+        alert('画像と音楽を選択してください');
+        return;
+      }
+      startSlideshow();
+      playRandomMusic();
+    };
+
+    function startSlideshow() {
+      let index = 0;
+      const showNextImage = () => {
+        const file = imageFiles[index];
+        const url = URL.createObjectURL(file);
+        slideshow.style.opacity = 0;
+        setTimeout(() => {
+          slideshow.src = url;
+          slideshow.style.opacity = 1;
+        }, 500);
+        index = (index + 1) % imageFiles.length;
+      };
+      showNextImage();
+      setInterval(showNextImage, 5000); // 5秒ごとに切り替え
+    }
+
+    function playRandomMusic() {
+      const randomIndex = Math.floor(Math.random() * musicFiles.length);
+      const file = musicFiles[randomIndex];
+      const url = URL.createObjectURL(file);
